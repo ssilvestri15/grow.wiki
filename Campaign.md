@@ -1,6 +1,4 @@
 
-# Campaign Smart Contract Documentation
-
 ## Introduction
 The **Campaign** smart contract facilitates decentralized crowdfunding campaigns on the blockchain. Participants can donate funds, receive NFTs as rewards, and, if necessary, obtain refunds at the campaign's conclusion.
 
