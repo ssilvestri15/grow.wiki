@@ -4,7 +4,7 @@ Grow is a decentralized crowdfunding platform built on the Blackhat Blockchain u
 
 # Smart Contracts
 
-* [Crowdfunding Factory](https://github.com/ssilvestri15/grow/wiki/Wiki#crowdfunding-factory)
+* [Crowdfunding Factory](https://github.com/ssilvestri15/grow/wiki/Crowdfunding-Factory)
 * [Campaign](https://github.com/ssilvestri15/grow/wiki/Campaign)
-* NFTFactory
-* NFT
+* [NFT Factory](https://github.com/ssilvestri15/grow/wiki/NFT-Factory)
+* [NFT](https://github.com/ssilvestri15/grow/wiki/NFT)
