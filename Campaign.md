@@ -96,7 +96,7 @@ constructor(
 - **Restrictions:** 
   - The campaign must have ended.
   - The target amount must have been reached.
-
+  - Only the creator can call this function
 ---
 
 ### **`refundAll()`**
@@ -104,6 +104,7 @@ constructor(
 - **Restrictions:** 
   - The campaign must have ended.
   - Refund failures are reported for manual retries.
+  - Only the creator can call this function
 
 ---
 
@@ -112,6 +113,7 @@ constructor(
 - **Restrictions:** 
   - The campaign must have ended.
   - The donor must have an unreimbursed amount.
+  - Only the creator can call this function
 
 ---
 
