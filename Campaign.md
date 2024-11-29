@@ -4,17 +4,9 @@ The **Campaign** smart contract facilitates decentralized crowdfunding campaigns
 
 ## **Data Structures**
 
-### 1. `DonationSummary`
-- **Description:** Summary of donations made by an address.
-- **Fields:**
-  - `donor (address)`: The donor's address.
-  - `totalAmount (uint256)`: Total amount donated.
-  - `donations (Donation[])`: List of individual donations.
-
-### 2. `Donation`
+### 1. `Donation`
 - **Description:** Details of a single donation.
 - **Fields:**
-  - `donor (address)`: The donor's address.
   - `amount (uint256)`: Amount of the donation.
   - `timestamp (uint256)`: Time of the donation.
 
@@ -28,11 +20,9 @@ The **Campaign** smart contract facilitates decentralized crowdfunding campaigns
 - **`imageBannerUrl (string)`**: URL of the banner image.
 - **`imagePosterUrl (string)`**: URL of the poster image.
 - **`targetAmount (uint256)`**: Fundraising goal (in Ether).
-- **`currentAmount (uint256)`**: Total amount raised so far.
-- **`deadline (uint256)`**: Campaign expiration date (timestamp).
 - **`startDate (uint256)`**: Campaign start date (timestamp).
+- **`deadline (uint256)`**: Campaign expiration date (timestamp).
 - **`nftContract (NFT)`**: NFT contract for creating custom rewards.
-- **`donorAddresses (address[])`**: List of donor addresses.
 
 ---
 
@@ -96,24 +86,21 @@ constructor(
 - **Restrictions:** 
   - The campaign must have ended.
   - The target amount must have been reached.
-  - Only the creator can call this function
+  - Only the creator can call this function.
+
 ---
 
-### **`refundAll()`**
-- **Description:** Refunds all donors if the target amount was not reached.
+### **`refundBatch(uint256 start, uint256 end)`**
+- **Description:** Refunds a batch of donors if the target amount was not reached.
+- **Parameters:** 
+  - `start (uint256)`: Index of the first donor in the batch.
+  - `end (uint256)`: Index of the last donor in the batch.
 - **Restrictions:** 
   - The campaign must have ended.
   - Refund failures are reported for manual retries.
-  - Only the creator can call this function
-
----
-
-### **`refund(address donor)`**
-- **Description:** Refunds a specific donor.
-- **Restrictions:** 
-  - The campaign must have ended.
-  - The donor must have an unreimbursed amount.
-  - Only the creator can call this function
+  - Only the creator can call this function.
+- **Effects:** 
+  - Successfully refunds donors within the specified range.
 
 ---
 
@@ -127,6 +114,13 @@ constructor(
 
 ---
 
+### **`getNftContract()`**
+- **Description:** Returns the address of the associated NFT contract.
+- **Restrictions:** 
+  - Only accessible by the owner.
+
+---
+
 ## **Modifiers**
 - **`onlyOwner`**: Allows access only to the owner.
 - **`onlyCreator`**: Allows access only to the creator.
@@ -134,9 +128,11 @@ constructor(
 ---
 
 ## **Security**
-1. **Usage of `call` for transfers:**  
+1. **Gas-efficient data structures:**  
+   - `_donations` and `_donorAddresses` are private to minimize gas usage on external calls.
+2. **Usage of `call` for transfers:**  
    - Enhances contract security against gas-related issues.
-2. **Deadline verification:**  
+3. **Deadline verification:**  
    - Withdrawal and refund functions are accessible only after the campaign ends.
 
 ---
@@ -144,5 +140,9 @@ constructor(
 ## **Additional Notes**
 - **NFT Compatibility:**  
   Each new donor receives an NFT as a token of appreciation.
-- **Refund Management:**  
+- **Batch Refunds:**  
+  Supports partial refunds via batches to optimize gas usage and handle large donor lists.
+- **Manual Refund Management:**  
   Failed refunds can be manually retried.
+
+---
