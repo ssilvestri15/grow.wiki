@@ -16,7 +16,9 @@ The **CrowdfundingFactory** contract serves as a factory for creating and managi
 
 ## **Constructor**
 ```solidity
-constructor()
+constructor() {
+    nftFactory = new NFTFactory();
+}
 ```
 - **Description:** Initializes the factory and deploys an **NFTFactory** instance for creating NFT contracts.
 
