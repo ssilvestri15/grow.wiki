@@ -3,8 +3,9 @@ The **CrowdfundingFactory** contract serves as a factory for creating and managi
 ---
 
 ## **Public Variables**
-- **`campaigns (Campaign[])`**: Array storing references to all campaigns created through this factory.
+- **`campaignImplementation (Campaign immutable)`**: A base implementation used for creating campaign clones.
 - **`nftFactory (NFTFactory)`**: Instance of the NFTFactory contract used for creating campaign-specific NFTs.
+- **`campaigns (address[])`**: Array storing addresses of all campaigns created through this factory.
 
 ---
 
@@ -17,10 +18,11 @@ The **CrowdfundingFactory** contract serves as a factory for creating and managi
 ## **Constructor**
 ```solidity
 constructor() {
+    campaignImplementation = new Campaign();
     nftFactory = new NFTFactory();
 }
 ```
-- **Description:** Initializes the factory and deploys an **NFTFactory** instance for creating NFT contracts.
+- **Description:** Initializes the factory and deploys a **Campaign** implementation and an **NFTFactory** instance.
 
 ---
 
@@ -54,15 +56,15 @@ function createCampaign(
   - Enforces input validation for campaign details and target parameters.
 - **Effects:**
   - Deploys a new NFT contract using the **NFTFactory**.
-  - Deploys a new **Campaign** contract and associates it with the NFT contract.
-  - Adds the new campaign to the `campaigns` array.
+  - Clones the **Campaign** contract and initializes it.
+  - Adds the new campaign address to the `campaigns` array.
 - **Event Emitted:** `CampaignCreated`.
 
 ---
 
 ### **`getCampaigns()`**
 ```solidity
-function getCampaigns() external view returns (Campaign[] memory)
+function getCampaigns() external view returns (address[] memory)
 ```
 - **Description:** Retrieves the list of all campaigns created through this factory.
 
@@ -97,6 +99,5 @@ function withdrawFunds(address campaignAddress) external payable
 - **NFT Integration:**  
   Each campaign has a unique NFT collection associated with it, created through the **NFTFactory**.
 - **Gas Optimization:**  
-  The design minimizes interactions between campaigns and the factory to save on gas costs.
+  The design utilizes contract cloning (EIP-1167) to reduce deployment costs.
 
----
