@@ -1,74 +1,100 @@
-The **NFTFactory** contract provides a robust mechanism for creating and managing unique NFT (Non-Fungible Token) collections. It allows users to dynamically deploy NFT contracts with custom names and symbols, maintaining a centralized registry of created collections.
+The **NFTFactory** smart contract provides a structured and efficient way to deploy and manage multiple NFT collections. It enables users to create unique NFT contracts dynamically, ensuring a centralized registry for easy tracking.
 
 ---
+
 ## **Public Variables**
-- **`nftContracts (mapping)`**: A mapping that stores addresses of created NFT contracts, using a unique identifier generated from the contract's name and symbol.
+- **`nftImplementation (NFT immutable)`**: A base implementation contract used as a template for new NFT contracts.
+- **`nftContracts (mapping)`**: A mapping that associates a unique identifier (derived from name and symbol) with the corresponding deployed NFT contract address.
+
 ---
+
 ## **Events**
 - **`NFTContractCreated(string name, string symbol)`**  
-  Triggered when a new NFT contract is successfully deployed, providing visibility into new collection creation.
+  Triggered when a new NFT contract is successfully deployed.
+
 ---
+
 ## **Core Functions**
+
 ### **`createNFTContract()`**
 ```solidity
 function createNFTContract(
-    string memory name, 
-    string memory symbol
+    string memory _name,
+    string memory _symbol
 ) public returns (address)
 ```
-- **Description:** Creates a new NFT contract with a unique name and symbol.
+- **Description:** Deploys a new NFT contract with a given name and symbol.
 - **Parameters:**
-  - `name (string)`: Desired name for the NFT collection.
-  - `symbol (string)`: Unique symbol representing the NFT collection.
+  - `_name (string)`: The name of the NFT collection.
+  - `_symbol (string)`: The symbol representing the NFT collection.
 - **Restrictions:**
-  - Prevents creation of duplicate NFT contracts with the same name and symbol.
+  - Ensures uniqueness by preventing duplicate name-symbol combinations.
 - **Effects:**
-  - Deploys a new NFT contract using the provided name and symbol.
-  - Sets the contract creator as the initial owner of the new NFT collection.
-  - Stores the new contract's address in the `nftContracts` mapping.
+  - Creates a new NFT contract instance using the `createClone` function.
+  - Calls the `initialize()` function to set the name, symbol, and owner.
+  - Saves the deployed contract address in `nftContracts`.
 - **Event Emitted:** `NFTContractCreated`.
 - **Returns:** Address of the newly created NFT contract.
+
+---
 
 ### **`getNFTContract()`**
 ```solidity
 function getNFTContract(
-    string memory name, 
-    string memory symbol
+    string memory _name,
+    string memory _symbol
 ) public view returns (address)
 ```
 - **Description:** Retrieves the address of an existing NFT contract.
 - **Parameters:**
-  - `name (string)`: Name of the NFT collection.
-  - `symbol (string)`: Symbol of the NFT collection.
-- **Returns:** Address of the existing NFT contract, or zero address if not found.
+  - `_name (string)`: Name of the NFT collection.
+  - `_symbol (string)`: Symbol of the NFT collection.
+- **Returns:** Address of the NFT contract if it exists, otherwise returns the zero address.
+
 ---
-## **Security Considerations**
-1. **Unique Contract Prevention:**  
-   The contract prevents the creation of duplicate NFT collections with identical names and symbols.
-2. **Creator Ownership:**  
-   The original creator is automatically set as the owner of the newly deployed NFT contract.
-3. **Flexible Collection Management:**  
-   Provides a centralized mechanism for tracking and retrieving NFT contract addresses.
----
-## **Additional Notes**
-- **Dynamic NFT Creation:**  
-  Allows for on-the-fly generation of NFT collections without manual deployment.
-- **Dependency Management:**  
-  Relies on a custom `NFT.sol` contract for the actual NFT implementation.
-- **Solidity Version:**  
-  Compiled with Solidity 0.8.28, leveraging modern language features.
----
-## **Usage Example**
+
+### **`createClone()`**
 ```solidity
-// Create a new NFT collection
-address artCollection = nftFactory.createNFTContract("MyArtGallery", "ART");
+function createClone(address target) internal returns (address result)
+```
+- **Description:** Implements the EIP-1167 minimal proxy pattern to deploy new instances of the NFT contract efficiently.
+- **Parameters:**
+  - `target (address)`: The address of the base NFT contract implementation.
+- **Returns:** Address of the newly deployed NFT contract instance.
+
+---
+
+## **Security Considerations**
+1. **Duplicate Prevention:** Ensures that each NFT collection has a unique name and symbol.
+2. **Efficient Deployment:** Uses the EIP-1167 proxy pattern to minimize gas costs.
+3. **Ownership Control:** The contract creator is automatically assigned as the owner of the new NFT collection.
+
+---
+
+## **Additional Notes**
+- **Gas Optimization:**
+  - The use of the proxy pattern significantly reduces deployment costs.
+- **Extensibility:**
+  - The contract structure allows for easy upgrades and extensions.
+- **NFT Standard Compliance:**
+  - The contract relies on a separate `NFT.sol` implementation, ensuring ERC-721 or ERC-1155 compatibility.
+
+---
+
+## **Example Usage**
+```solidity
+// Deploy a new NFT collection
+address newCollection = nftFactory.createNFTContract("MyArtGallery", "ART");
 
 // Retrieve an existing NFT contract address
 address existingCollection = nftFactory.getNFTContract("MyArtGallery", "ART");
 ```
+
 ---
-## **Potential Improvements**
-1. Implement more sophisticated access control for contract creation.
-2. Add comprehensive event logging for enhanced tracking.
-3. Create methods for managing or retiring existing NFT contracts.
-4. Implement a more robust unique identifier generation mechanism.
+
+## **Potential Enhancements**
+1. Implement access control mechanisms for contract creation.
+2. Add more comprehensive event logging.
+3. Introduce functionality to modify or deprecate NFT collections.
+4. Enhance the identifier generation method to improve uniqueness and prevent collisions.
+
