@@ -1,14 +1,17 @@
-The **NFT** contract represents a unique, custom Non-Fungible Token (NFT) implementation with focused ownership management and token generation mechanisms. Unlike traditional NFT standards, this contract provides a simplified, single-token-per-address approach with randomized token generation.
+The **NFT** smart contract represents a unique, custom Non-Fungible Token (NFT) implementation with specialized ownership management and token generation mechanisms.
 
 ---
+
 ## **Public Variables**
 - **`name (string)`**: The name of the NFT collection.
 - **`symbol (string)`**: The symbolic representation of the NFT collection.
 - **`contractCreator (address)`**: The address that initially deployed the NFT contract.
 - **`contractOwner (address)`**: The address with administrative privileges for minting tokens.
 - **`tokenOwner (mapping)`**: Maps addresses to their unique token identifier.
-- **`tokenExists (mapping)`**: Tracks the existence of generated tokens to prevent duplicates.
+- **`tokenExists (mapping)`**: Tracks the existence of generated tokens to prevent duplication.
+
 ---
+
 ## **Events**
 - **`Minted(bytes32 token, address owner)`**  
   Triggered when a new token is successfully minted to an address.
@@ -16,7 +19,9 @@ The **NFT** contract represents a unique, custom Non-Fungible Token (NFT) implem
   Emitted when a token is transferred between addresses.
 - **`Burned(bytes32 token)`**  
   Signaled when a token is permanently removed from circulation.
+
 ---
+
 ## **Constructor**
 ```solidity
 constructor(string memory name, string memory symbol, address _contractCreator)
@@ -25,22 +30,25 @@ constructor(string memory name, string memory symbol, address _contractCreator)
 - **Effects:**
   - Sets the contract's name and symbol.
   - Assigns the contract creator address.
+
 ---
+
 ## **Core Functions**
+
 ### **`setOwner()`**
 ```solidity
 function setOwner(address _contractOwner) external
 ```
-- **Description:** Allows the contract creator to set the administrative owner.
+- **Description:** Allows the contract creator to assign the administrative owner.
 - **Restrictions:**
-  - Can only be called by the original contract creator.
+  - Only callable by the contract creator.
 - **Effects:** Updates the `contractOwner` address.
 
 ### **`mint()`**
 ```solidity
 function mint(address to) external
 ```
-- **Description:** Creates a unique token for a specified address.
+- **Description:** Generates a unique token for a specified address.
 - **Parameters:**
   - `to (address)`: The recipient of the new token.
 - **Restrictions:**
@@ -64,7 +72,7 @@ function transferOwnership(address to) external
 - **Restrictions:**
   - Sender must own a token.
   - Recipient must not already own a token.
-  - Cannot transfer to zero address.
+  - Cannot transfer to the zero address.
 - **Effects:**
   - Removes token from the sender's address.
   - Assigns token to the recipient's address.
@@ -81,33 +89,25 @@ function burn() external
   - Removes the token from the owner's address.
   - Marks the token as no longer existing.
 - **Event Emitted:** `Burned`
+
 ---
+
 ## **Modifiers**
 - **`onlyOwner`**: Restricts function access to the contract owner.
 - **`onlyCreator`**: Limits specific administrative actions to the original contract creator.
+
 ---
+
 ## **Security Considerations**
 1. **Single Token Limitation:**  
-   Each address can only own one token, preventing token accumulation.
+   - Each address can only own one token, preventing token accumulation.
 2. **Randomized Token Generation:**  
-   Uses blockchain-specific entropy to create unique tokens.
+   - Uses blockchain-specific entropy to create unique tokens.
 3. **Strict Access Control:**  
-   Differentiates between creator and owner roles for enhanced security.
+   - Differentiates between creator and owner roles for enhanced security.
+
 ---
-## **Unique Design Characteristics**
-- **Simplified NFT Model:**  
-  Deviates from standard multi-token NFT implementations.
-- **Cryptographic Token Generation:**  
-  Employs advanced randomness techniques to ensure token uniqueness.
-- **Flexible Ownership Management:**  
-  Allows creator-defined administrative transitions.
----
-## **Potential Improvements**
-1. Implement more comprehensive access control mechanisms.
-2. Add methods for batch minting or advanced token management.
-3. Introduce additional metadata storage for tokens.
-4. Consider implementing standard NFT interfaces for broader compatibility.
----
+
 ## **Usage Example**
 ```solidity
 // Mint a new token to a specific address
@@ -119,6 +119,9 @@ nftContract.transferOwnership(newOwnerAddress);
 // Remove token from circulation
 nftContract.burn();
 ```
+
 ---
+
 ## **Technical Insights**
 The contract's token generation mechanism uses a combination of `block.prevrandao` (previous block's randomness) and `block.timestamp` to create cryptographically unique identifiers. The iterative token generation ensures that even in rare collision scenarios, a unique token will be created.
+
