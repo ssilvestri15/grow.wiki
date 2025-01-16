@@ -31,18 +31,30 @@ The **Campaign** smart contract facilitates decentralized crowdfunding campaigns
   Triggered when a user donates.
 - **`FundsWithdrawn(address indexed owner, uint256 amount)`**  
   Triggered when funds are transferred to the owner.
-- **`RefundFailed(address indexed donor, uint256 amount, string reason)`**  
-  Triggered when a refund to a donor fails.
 - **`CampaignClosed(string title)`**  
   Triggered when the campaign is closed.
-- **`RefundAllSuccess(address indexed campaignAddress)`**  
-  Triggered when all refunds are successfully processed.
+- **`RefundClaimed(address indexed donor, uint256 amount)`**  
+  Triggered when a refund is successfully claimed.
 
 ---
 
 ## **Constructor**
 ```solidity
-constructor(
+constructor() {
+    initialized = false;
+    withdrawn = false;
+    amountReached = 0;
+}
+```
+- **Description:** Sets initial values for the contract.
+
+---
+
+## **Core Functions**
+
+### **`initialize()`**
+```solidity
+function initialize(
     string memory _title,
     string memory _description,
     address _owner,
@@ -52,72 +64,73 @@ constructor(
     uint256 _targetAmount,
     uint256 _duration,
     address _nftContract
-)
+) external
 ```
 - **Description:** Initializes a new campaign.
-- **Parameters:**
-  - `_title`: Campaign title.
-  - `_description`: Campaign description.
-  - `_owner`: Address of the owner.
-  - `_creator`: Address of the creator.
-  - `_imageBannerUrl`: Banner URL.
-  - `_imagePosterUrl`: Poster URL.
-  - `_targetAmount`: Campaign target amount.
-  - `_duration`: Campaign duration (in days).
-  - `_nftContract`: NFT contract address.
+- **Restrictions:**
+  - Can only be called once.
 
 ---
 
-## **Core Functions**
-
 ### **`donate()`**
+```solidity
+function donate() public payable
+```
 - **Description:** Allows users to donate Ether to the campaign.
-- **Restrictions:** 
+- **Restrictions:**  
   - The amount must be greater than 0.
   - The campaign must still be active.
-- **Effects:** 
+- **Effects:**  
   - Adds the donated amount to the total raised.
   - Mints an NFT for first-time donors.
 
 ---
 
 ### **`withdrawFunds()`**
+```solidity
+function withdrawFunds() external onlyCreator
+```
 - **Description:** Transfers the raised funds to the campaign owner.
-- **Restrictions:** 
+- **Restrictions:**  
   - The campaign must have ended.
   - The target amount must have been reached.
   - Only the creator can call this function.
 
 ---
 
-### **`refundBatch(uint256 start, uint256 end)`**
-- **Description:** Refunds a batch of donors if the target amount was not reached.
-- **Parameters:** 
-  - `start (uint256)`: Index of the first donor in the batch.
-  - `end (uint256)`: Index of the last donor in the batch.
-- **Restrictions:** 
+### **`requestRefund()`**
+```solidity
+function requestRefund() external
+```
+- **Description:** Allows donors to request refunds if the target was not reached.
+- **Restrictions:**  
   - The campaign must have ended.
-  - Refund failures are reported for manual retries.
-  - Only the creator can call this function.
-- **Effects:** 
-  - Successfully refunds donors within the specified range.
+  - Refunds are only allowed if the goal was not met.
+  - Refunds must not have been previously claimed.
 
 ---
 
-### **`getUserDonations(address userAddress)`**
+### **`getUserDonations()`**
+```solidity
+function getUserDonations(address userAddress) external view returns (Donation[] memory)
+```
 - **Description:** Returns all donations made by a specific user.
 
 ---
 
 ### **`getDonorAddresses()`**
+```solidity
+function getDonorAddresses() external view returns (address[] memory)
+```
 - **Description:** Returns a list of donor addresses.
 
 ---
 
 ### **`getNftContract()`**
+```solidity
+function getNftContract() external view returns (address)
+```
 - **Description:** Returns the address of the associated NFT contract.
-- **Restrictions:** 
-  - Only accessible by the owner.
 
 ---
 
@@ -140,9 +153,6 @@ constructor(
 ## **Additional Notes**
 - **NFT Compatibility:**  
   Each new donor receives an NFT as a token of appreciation.
-- **Batch Refunds:**  
-  Supports partial refunds via batches to optimize gas usage and handle large donor lists.
-- **Manual Refund Management:**  
-  Failed refunds can be manually retried.
+- **Clone-Based Deployment:**  
+  Campaign contracts are deployed as minimal clones to save gas and improve efficiency.
 
----
