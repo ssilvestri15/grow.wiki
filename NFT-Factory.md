@@ -76,8 +76,6 @@ function createClone(address target) internal returns (address result)
   - The use of the proxy pattern significantly reduces deployment costs.
 - **Extensibility:**
   - The contract structure allows for easy upgrades and extensions.
-- **NFT Standard Compliance:**
-  - The contract relies on a separate `NFT.sol` implementation, ensuring ERC-721 or ERC-1155 compatibility.
 
 ---
 
